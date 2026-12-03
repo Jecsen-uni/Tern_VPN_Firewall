@@ -1,0 +1,12 @@
+*.iso
+*.vdi
+*.vmdk
+*.vbox*
+*.key
+*.ova
+*.viso
+*.deb
+*.conf
+*.conf.dpapi
+__pycache__/
+dist/

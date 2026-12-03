@@ -1,0 +1,6 @@
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s8:
+      addresses: [10.77.10.20/24]

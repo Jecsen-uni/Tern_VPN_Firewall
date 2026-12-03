@@ -1,0 +1,48 @@
+name: Tern and lab checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Check Bash and Python syntax
+        run: |
+          for script in lab/scripts/*.sh; do bash -n "$script" || exit; done
+          python3 -m py_compile lab/services/lab_web.py
+
+  powershell:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Check PowerShell syntax
+        shell: pwsh
+        run: |
+          foreach ($script in Get-ChildItem app/*.ps1,tools/*.ps1,lab/scripts/*.ps1) {
+              $tokens = $null
+              $errors = $null
+              $null = [System.Management.Automation.Language.Parser]::ParseFile($script.FullName, [ref]$tokens, [ref]$errors)
+              if ($errors) {
+                  $errors | Format-List
+                  exit 1
+              }
+          }
+      - name: Load the Windows desktop window
+        shell: powershell
+        run: .\app\Start-TernVpn.ps1 -SmokeTest
+      - name: Check diagnostics and rule states
+        shell: powershell
+        run: .\app\Test-Tern.ps1
+      - name: Test the release ZIP and outbound blocking
+        shell: powershell
+        run: |
+          $package = .\tools\New-TernBundle.ps1 -OutputDirectory (Join-Path $env:RUNNER_TEMP 'TernRelease')
+          .\tools\Test-TernCleanMachine.ps1 -PackagePath $package

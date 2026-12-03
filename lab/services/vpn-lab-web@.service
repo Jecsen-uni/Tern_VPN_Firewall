@@ -1,0 +1,15 @@
+[Unit]
+Description=VPN lab %i web service
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 -B /opt/vpn-firewall-lab/lab_web.py %i 10.77.20.10
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+Restart=on-failure
+RestartSec=2s
+
+[Install]
+WantedBy=multi-user.target

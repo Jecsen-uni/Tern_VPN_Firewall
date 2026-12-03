@@ -1,0 +1,146 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Tern VPN &amp; Firewall" Width="1000" Height="640" MinWidth="850" MinHeight="565"
+        WindowStartupLocation="CenterScreen" Background="#F2F5F5" Foreground="#132527" FontFamily="Segoe UI">
+    <Window.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#E7EFEF"/>
+            <Setter Property="Foreground" Value="#143435"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="13,8"/>
+            <Setter Property="Margin" Value="0,0,7,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}" BorderBrush="Transparent" BorderThickness="1">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.8"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.68"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#50B5A9"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.43"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#087365"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#DBE5E5"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="22"/>
+        </Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="25"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style TargetType="ListBox">
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#D9E4E4"/>
+            <Setter Property="Background" Value="#F7FAFA"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        </Style>
+        <Style TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        </Style>
+    </Window.Resources>
+    <Grid Background="#F2F5F5">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Border Background="#102D30" Padding="28,21">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="RefreshButton" Content="_Refresh"/>
+                    <Button x:Name="ElevateButton" Style="{StaticResource Primary}" Content="_Administrator mode" Margin="0"/>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="Tern" Foreground="White" FontSize="37" FontWeight="SemiBold"/>
+                    <TextBlock Text="VPN &amp; Firewall" Foreground="#BCD5D3" FontSize="14"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Grid Grid.Row="1" Margin="26,23,26,14">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <DockPanel Margin="0,0,0,15">
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="VPN"/>
+                        <Border HorizontalAlignment="Right" Background="#E5F2EF" CornerRadius="8" Padding="10,5">
+                            <TextBlock x:Name="VpnState" Text="Disconnected" Foreground="#0E665B" FontWeight="SemiBold"/>
+                        </Border>
+                    </DockPanel>
+                    <StackPanel Grid.Row="1" Margin="0,0,0,12">
+                        <TextBlock x:Name="VpnHint" Foreground="#50666A"/>
+                        <Button x:Name="InstallButton" Content="_Get WireGuard" HorizontalAlignment="Left" Margin="0,9,0,0"/>
+                        <Border x:Name="Diagnostics" Visibility="Collapsed" Background="#EAF3F1" CornerRadius="6" Padding="10,7" Margin="0,10,0,0">
+                            <StackPanel>
+                                <TextBlock x:Name="Handshake" FontWeight="SemiBold" Foreground="#173D3B" AutomationProperties.Name="Latest WireGuard handshake"/>
+                                <TextBlock x:Name="Transfer" Foreground="#405B5D"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <Grid Grid.Row="2">
+                        <ListBox x:Name="Profiles" AutomationProperties.Name="VPN profiles">
+                            <ListBox.ItemTemplate><DataTemplate>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding State}" Foreground="#405B5D" Margin="8,0,0,0"/>
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
+                                </DockPanel>
+                            </DataTemplate></ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock x:Name="ProfilesEmpty" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#526C6E" Margin="10"/>
+                    </Grid>
+                    <WrapPanel Grid.Row="3" Margin="0,13,0,0">
+                        <Button x:Name="ImportButton" Content="_Import profile"/>
+                        <Button x:Name="ConnectButton" Style="{StaticResource Primary}" Content="_Connect"/>
+                        <Button x:Name="RemoveProfileButton" Content="Remove pro_file" Margin="0"/>
+                    </WrapPanel>
+                </Grid>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Firewall" Margin="0,0,0,12"/>
+                    <StackPanel Grid.Row="1" Margin="0,0,0,13">
+                        <TextBlock x:Name="FirewallState" Foreground="#0E665B" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <TextBlock x:Name="FirewallHint" Foreground="#50666A"/>
+                    </StackPanel>
+                    <Grid Grid.Row="2">
+                        <ListBox x:Name="Rules" AutomationProperties.Name="Tern outbound block rules">
+                            <ListBox.ItemTemplate><DataTemplate>
+                                <StackPanel>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Margin="8,0,0,0" Foreground="#405B5D"/>
+                                        <TextBlock Text="{Binding App}" FontWeight="SemiBold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding Path}" ToolTip="{Binding Path}" Foreground="#50666A" FontSize="11" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </DataTemplate></ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock x:Name="RulesEmpty" Text="No outbound block rules added" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#526C6E" Margin="10"/>
+                    </Grid>
+                    <WrapPanel Grid.Row="3" Margin="0,13,0,0">
+                        <Button x:Name="BlockButton" Style="{StaticResource Primary}" Content="_Block an app"/>
+                        <Button x:Name="ToggleRuleButton" Content="_Pause block"/>
+                        <Button x:Name="RemoveRuleButton" Content="Remove ru_le" Margin="0"/>
+                    </WrapPanel>
+                </Grid>
+            </Border>
+        </Grid>
+        <Border Grid.Row="2" Padding="27,9,27,16">
+            <TextBlock x:Name="Message" AutomationProperties.Name="Operation status" Foreground="#425F61"/>
+        </Border>
+    </Grid>
+</Window>
